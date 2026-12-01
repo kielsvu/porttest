@@ -189,7 +189,7 @@ export default function Contribution() {
           </div>
         ) : data ? (
           <>
-            <div className="-mx-2 md:-mx-3 rounded-[22px] border border-white/[0.08] bg-black/50 backdrop-blur-xl p-4 md:p-5">
+            <div className="-mx-2 md:-mx-3 rounded-[22px] border border-white/[0.06] bg-black/90 backdrop-blur-2xl p-4 md:p-5">
               <div className="overflow-x-auto pb-2">
                 <div className="min-w-[680px]">
                   <div className="mb-2 grid grid-cols-[32px_1fr] gap-2">
