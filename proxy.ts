@@ -21,7 +21,7 @@ const allowedBots = [
 ]
 
 const honeypotPaths = [
-  '/admin', "/admin/api", '/administrator', '/admin.php', '/admin/login',
+  '/admin', '/admin/api', '/administrator', '/admin.php', '/admin/login',
   '/login', '/login.php', '/signin', '/sign-in',
   '/dashboard', '/controlpanel', '/cpanel',
   '/user/login', '/users/login', '/auth',
@@ -77,45 +77,69 @@ function getIp(req: NextRequest) {
   return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
 }
 
-function isRateLimited(ip: string) {
+function isRateLimited(ip: string, isApiRequest: boolean) {
   const now = Date.now()
+  const key = `${isApiRequest ? 'api' : 'page'}:${ip}`
 
   if (rateMap.size > 5000) {
-    for (const [key, val] of rateMap) {
-      if (now > val.resetAt) rateMap.delete(key)
+    for (const [key, entry] of rateMap) {
+      if (now > entry.resetAt) rateMap.delete(key)
     }
   }
 
-  const entry = rateMap.get(ip)
+  const entry = rateMap.get(key)
+
   if (!entry || now > entry.resetAt) {
-    rateMap.set(ip, { count: 1, resetAt: now + 60_000 })
+    rateMap.set(key, {
+      count: 1,
+      resetAt: now + 60_000,
+    })
+
     return false
   }
 
   entry.count++
+
   return entry.count > 60
 }
 
 function isBadBot(userAgent: string) {
   if (!userAgent || userAgent.length < 10) return true
+
   const lower = userAgent.toLowerCase()
-  if (allowedBots.some(b => lower.includes(b))) return false
-  return blockedAgents.some(b => lower.includes(b))
+
+  if (allowedBots.some((bot) => lower.includes(bot))) return false
+
+  return blockedAgents.some((bot) => lower.includes(bot))
 }
 
 function isHoneypot(path: string) {
   const normalized = path.toLowerCase().replace(/\/+$/, '') || '/'
-  return honeypotPaths.some(p => normalized === p || normalized.startsWith(p + '/'))
+
+  return honeypotPaths.some(
+    (blockedPath) =>
+      normalized === blockedPath ||
+      normalized.startsWith(`${blockedPath}/`)
+  )
 }
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname
   const userAgent = req.headers.get('user-agent') ?? ''
   const ip = getIp(req)
+  const isApiRequest = path.startsWith('/api/')
 
-  if (isHoneypot(path)) return new NextResponse(null, { status: 403 })
-  if (isBadBot(userAgent)) return new NextResponse(null, { status: 429 })
-  if (isRateLimited(ip)) return new NextResponse(null, { status: 429 })
+  if (isHoneypot(path)) {
+    return new NextResponse(null, { status: 403 })
+  }
+
+  if (!isApiRequest && isBadBot(userAgent)) {
+    return new NextResponse(null, { status: 429 })
+  }
+
+  if (isRateLimited(ip, isApiRequest)) {
+    return new NextResponse(null, { status: 429 })
+  }
 
   return NextResponse.next()
 }
