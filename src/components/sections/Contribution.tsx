@@ -80,9 +80,11 @@ export default function Contribution() {
   const [error, setError] = useState('')
   const [lastUpdated, setLastUpdated] = useState('')
 
-  const fetchContributions = useCallback(async () => {
-    setLoading(true)
-    setError('')
+  const fetchContributions = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true)
+      setError('')
+    }
 
     try {
       const response = await fetch('/api/contribution', {
@@ -105,7 +107,9 @@ export default function Contribution() {
     } catch {
       setError('Unable to load GitHub contributions.')
     } finally {
-      setLoading(false)
+      if (!silent) {
+        setLoading(false)
+      }
     }
   }, [])
 
@@ -117,7 +121,7 @@ export default function Contribution() {
     fetchContributions()
 
     const interval = setInterval(() => {
-      fetchContributions()
+      fetchContributions(true)
     }, 5 * 60 * 1000)
 
     return () => clearInterval(interval)
@@ -152,18 +156,19 @@ export default function Contribution() {
 
   return (
     <section className="w-full">
-      <div className="mb-5">
-        <h2 className="text-lg font-semibold text-white">
-          Contribution
-        </h2>
-        <p className="mt-1 text-sm text-white/50">
-          {data
-            ? `${data.totalContributions.toLocaleString()} contributions in the last year`
-            : 'GitHub activity over the last year'}
-        </p>
-      </div>
+      <div className="rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-sm p-5 md:p-8 flex flex-col">
+        <div className="mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3 text-white">
+            Contribution
+          </h2>
 
-      <div className="rounded-xl border border-white/10 bg-black/50 p-4 shadow-lg shadow-black/20 backdrop-blur-xl sm:p-5">
+          <p className="text-sm text-white/50">
+            {data
+              ? `${data.totalContributions.toLocaleString()} contributions in the last year`
+              : 'GitHub activity over the last year'}
+          </p>
+        </div>
+
         {loading && !data ? (
           <div className="flex min-h-[150px] items-center justify-center text-sm text-white/50">
             Loading contributions...
@@ -173,7 +178,7 @@ export default function Contribution() {
             <p className="text-sm text-white/50">{error}</p>
             <button
               type="button"
-              onClick={fetchContributions}
+              onClick={() => fetchContributions()}
               className="text-sm text-white transition hover:text-white/70"
             >
               Try again
@@ -185,6 +190,7 @@ export default function Contribution() {
               <div className="min-w-[680px]">
                 <div className="mb-2 grid grid-cols-[32px_1fr] gap-2">
                   <div />
+
                   <div className="relative h-4">
                     {months.map((month) => (
                       <span
