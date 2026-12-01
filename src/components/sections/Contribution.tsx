@@ -1,7 +1,6 @@
 'use client'
 
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
 
 type ContributionLevel =
   | 'none'
@@ -97,7 +96,6 @@ export default function Contribution() {
       const result: ContributionData = await response.json()
 
       setData(result)
-      setSelectedDay(null)
       setLastUpdated(
         new Date().toLocaleTimeString([], {
           hour: '2-digit',
@@ -117,6 +115,12 @@ export default function Contribution() {
 
   useEffect(() => {
     fetchContributions()
+
+    const interval = setInterval(() => {
+      fetchContributions()
+    }, 5 * 60 * 1000)
+
+    return () => clearInterval(interval)
   }, [fetchContributions])
 
   const months = useMemo(() => {
@@ -130,13 +134,12 @@ export default function Contribution() {
 
       if (!firstDay) return
 
-      const month = new Date(`${firstDay.date}T00:00:00`).getMonth()
+      const monthDate = new Date(`${firstDay.date}T00:00:00`)
+      const month = monthDate.getMonth()
 
       if (month !== previousMonth) {
         labels.push({
-          name: monthFormatter.format(
-            new Date(`${firstDay.date}T00:00:00`)
-          ),
+          name: monthFormatter.format(monthDate),
           index,
         })
 
@@ -149,34 +152,18 @@ export default function Contribution() {
 
   return (
     <section className="w-full">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-white">
-            Contribution
-          </h2>
-          <p className="mt-1 text-sm text-white/50">
-            {data
-              ? `${data.totalContributions.toLocaleString()} contributions in the last year`
-              : 'GitHub activity over the last year'}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={fetchContributions}
-          disabled={loading}
-          aria-label="Refresh contributions"
-          className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition hover:border-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <RefreshCw
-            size={14}
-            className={loading ? 'animate-spin' : ''}
-          />
-          Refresh
-        </button>
+      <div className="mb-5">
+        <h2 className="text-lg font-semibold text-white">
+          Contribution
+        </h2>
+        <p className="mt-1 text-sm text-white/50">
+          {data
+            ? `${data.totalContributions.toLocaleString()} contributions in the last year`
+            : 'GitHub activity over the last year'}
+        </p>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+      <div className="rounded-xl border border-white/10 bg-black/50 p-4 shadow-lg shadow-black/20 backdrop-blur-xl sm:p-5">
         {loading && !data ? (
           <div className="flex min-h-[150px] items-center justify-center text-sm text-white/50">
             Loading contributions...
