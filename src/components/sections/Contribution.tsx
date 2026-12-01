@@ -1,7 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 
 type ContributionLevel =
@@ -36,13 +35,44 @@ const contributionColors: Record<ContributionLevel, string> = {
 
 const weekdays = ['Mon', 'Wed', 'Fri']
 
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+})
+
+const monthFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+})
+
 function formatDate(date: string) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  return dateFormatter.format(new Date(`${date}T00:00:00`))
 }
+
+const ContributionCell = memo(function ContributionCell({
+  day,
+  onSelect,
+}: {
+  day: ContributionDay
+  onSelect: (day: ContributionDay) => void
+}) {
+  const formattedDate = formatDate(day.date)
+
+  return (
+    <button
+      type="button"
+      title={`${day.contributionCount} contributions on ${formattedDate}`}
+      onClick={() => onSelect(day)}
+      aria-label={`${day.contributionCount} contributions on ${formattedDate}`}
+      className="aspect-square w-full rounded-[2px] outline-none hover:ring-1 hover:ring-white/60 focus-visible:ring-1 focus-visible:ring-white"
+      style={{
+        backgroundColor:
+          contributionColors[day.contributionLevel] ??
+          contributionColors.none,
+      }}
+    />
+  )
+})
 
 export default function Contribution() {
   const [data, setData] = useState<ContributionData | null>(null)
@@ -67,15 +97,22 @@ export default function Contribution() {
       const result: ContributionData = await response.json()
 
       setData(result)
-      setLastUpdated(new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      }))
+      setSelectedDay(null)
+      setLastUpdated(
+        new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      )
     } catch {
       setError('Unable to load GitHub contributions.')
     } finally {
       setLoading(false)
     }
+  }, [])
+
+  const handleSelectDay = useCallback((day: ContributionDay) => {
+    setSelectedDay(day)
   }, [])
 
   useEffect(() => {
@@ -97,8 +134,9 @@ export default function Contribution() {
 
       if (month !== previousMonth) {
         labels.push({
-          name: new Date(`${firstDay.date}T00:00:00`)
-            .toLocaleDateString('en-US', { month: 'short' }),
+          name: monthFormatter.format(
+            new Date(`${firstDay.date}T00:00:00`)
+          ),
           index,
         })
 
@@ -138,13 +176,7 @@ export default function Contribution() {
         </button>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.4 }}
-        className="rounded-xl border border-white/10 bg-white/[0.02] p-4 sm:p-5"
-      >
+      <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
         {loading && !data ? (
           <div className="flex min-h-[150px] items-center justify-center text-sm text-white/50">
             Loading contributions...
@@ -200,18 +232,10 @@ export default function Contribution() {
                         className="flex flex-1 flex-col gap-[3px]"
                       >
                         {week.contributionDays.map((day) => (
-                          <button
+                          <ContributionCell
                             key={day.date}
-                            type="button"
-                            title={`${day.contributionCount} contributions on ${formatDate(day.date)}`}
-                            onClick={() => setSelectedDay(day)}
-                            aria-label={`${day.contributionCount} contributions on ${formatDate(day.date)}`}
-                            className="aspect-square w-full rounded-[2px] outline-none transition hover:ring-1 hover:ring-white/60 focus-visible:ring-1 focus-visible:ring-white"
-                            style={{
-                              backgroundColor:
-                                contributionColors[day.contributionLevel] ??
-                                contributionColors.none,
-                            }}
+                            day={day}
+                            onSelect={handleSelectDay}
                           />
                         ))}
                       </div>
@@ -254,7 +278,7 @@ export default function Contribution() {
             )}
           </>
         ) : null}
-      </motion.div>
+      </div>
     </section>
   )
 }
