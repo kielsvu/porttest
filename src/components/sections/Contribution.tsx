@@ -105,7 +105,9 @@ export default function Contribution() {
         })
       )
     } catch {
-      setError('Unable to load GitHub contributions.')
+      if (!silent) {
+        setError('Unable to load GitHub contributions.')
+      }
     } finally {
       if (!silent) {
         setLoading(false)
@@ -176,6 +178,7 @@ export default function Contribution() {
         ) : error && !data ? (
           <div className="flex min-h-[150px] flex-col items-center justify-center gap-3 text-center">
             <p className="text-sm text-white/50">{error}</p>
+
             <button
               type="button"
               onClick={() => fetchContributions()}
@@ -186,81 +189,91 @@ export default function Contribution() {
           </div>
         ) : data ? (
           <>
-            <div className="overflow-x-auto pb-2">
-              <div className="min-w-[680px]">
-                <div className="mb-2 grid grid-cols-[32px_1fr] gap-2">
-                  <div />
+            <div className="rounded-[22px] border border-white/[0.08] bg-black/30 backdrop-blur-md p-4 md:p-5">
+              <div className="overflow-x-auto pb-2">
+                <div className="min-w-[680px]">
+                  <div className="mb-2 grid grid-cols-[32px_1fr] gap-2">
+                    <div />
 
-                  <div className="relative h-4">
-                    {months.map((month) => (
-                      <span
-                        key={`${month.name}-${month.index}`}
-                        className="absolute text-[10px] text-white/40"
-                        style={{
-                          left: `${(month.index / data.weeks.length) * 100}%`,
-                        }}
-                      >
-                        {month.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[32px_1fr] gap-2">
-                  <div className="flex flex-col justify-between py-1">
-                    {weekdays.map((day) => (
-                      <span
-                        key={day}
-                        className="text-[10px] text-white/40"
-                      >
-                        {day}
-                      </span>
-                    ))}
+                    <div className="relative h-4">
+                      {months.map((month) => (
+                        <span
+                          key={`${month.name}-${month.index}`}
+                          className="absolute text-[10px] text-white/40"
+                          style={{
+                            left: `${(month.index / data.weeks.length) * 100}%`,
+                          }}
+                        >
+                          {month.name}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="flex gap-[3px]">
-                    {data.weeks.map((week, weekIndex) => (
-                      <div
-                        key={weekIndex}
-                        className="flex flex-1 flex-col gap-[3px]"
-                      >
-                        {week.contributionDays.map((day) => (
-                          <ContributionCell
-                            key={day.date}
-                            day={day}
-                            onSelect={handleSelectDay}
-                          />
-                        ))}
-                      </div>
-                    ))}
+                  <div className="grid grid-cols-[32px_1fr] gap-2">
+                    <div className="flex flex-col justify-between py-1">
+                      {weekdays.map((day) => (
+                        <span
+                          key={day}
+                          className="text-[10px] text-white/40"
+                        >
+                          {day}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex gap-[3px]">
+                      {data.weeks.map((week, weekIndex) => (
+                        <div
+                          key={weekIndex}
+                          className="flex flex-1 flex-col gap-[3px]"
+                        >
+                          {week.contributionDays.map((day) => (
+                            <ContributionCell
+                              key={day.date}
+                              day={day}
+                              onSelect={handleSelectDay}
+                            />
+                          ))}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="min-h-5 text-xs text-white/50">
-                {selectedDay
-                  ? `${selectedDay.contributionCount} contributions on ${formatDate(selectedDay.date)}`
-                  : 'Select a day to view its activity'}
-              </p>
+              <div className="mt-5 border-t border-white/[0.08] pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-white/35 mb-1">
+                      Selected day
+                    </p>
 
-              <div className="flex items-center gap-1.5">
-                <span className="mr-1 text-[10px] text-white/40">
-                  Less
-                </span>
+                    <p className="min-h-5 text-xs text-white/70">
+                      {selectedDay
+                        ? `${selectedDay.contributionCount} contributions on ${formatDate(selectedDay.date)}`
+                        : 'Select a day to view its activity'}
+                    </p>
+                  </div>
 
-                {Object.values(contributionColors).map((color, index) => (
-                  <span
-                    key={index}
-                    className="h-3 w-3 rounded-[2px]"
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
+                  <div className="flex items-center gap-1.5">
+                    <span className="mr-1 text-[10px] text-white/40">
+                      Less
+                    </span>
 
-                <span className="ml-1 text-[10px] text-white/40">
-                  More
-                </span>
+                    {Object.values(contributionColors).map((color, index) => (
+                      <span
+                        key={index}
+                        className="h-3 w-3 rounded-[2px]"
+                        style={{ backgroundColor: color }}
+                      />
+                    ))}
+
+                    <span className="ml-1 text-[10px] text-white/40">
+                      More
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
