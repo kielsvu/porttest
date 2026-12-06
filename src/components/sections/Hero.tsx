@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import TextType from "@/components/band/TextType";
 import App from "@/components/band/App";
+import LaunchCover from "@/components/ui/LaunchCover";
 
 const skills = ["TypeScript", "PL/SQL", "Tailwind"];
 const typingTexts = ["Junior Developer", "UI/UX Developer", "Database Developer"];
@@ -64,9 +65,15 @@ export default function Hero({ showApp }: HeroProps) {
       </div>
 
       <div
-        className="md:max-w-[600px]"
+        className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-10 lg:gap-14"
         style={{
-          width: "100%",
+          position: "relative",
+          zIndex: 5,
+        }}
+      >
+      <div
+        className="w-full min-w-0 flex-[1_1_520px] md:max-w-[600px]"
+        style={{
           position: "relative",
           zIndex: 5,
         }}
@@ -267,6 +274,27 @@ export default function Hero({ showApp }: HeroProps) {
             ↗ Available for freelance work and new projects.
           </span>
         </motion.div>
+      </div>
+
+      <motion.div
+        initial={false}
+        animate={startAnim ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+        transition={{ duration: 0.9, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full min-w-0 flex-[1_1_420px] lg:max-w-[620px]"
+        aria-label="Portfolio launch cover"
+      >
+        <LaunchCover
+          screenshot="/assets/launch-cover-placeholder.svg"
+          title="Jhner.dev"
+          subtitle="Designing and building digital experiences"
+          layout="tilted"
+          accentStyle="word"
+          theme="dark"
+          accent="#a855f7"
+          width={1280}
+          height={640}
+        />
+      </motion.div>
       </div>
     </section>
   );
