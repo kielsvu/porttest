@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#17131f"/>
+  <rect x="24" y="24" width="1232" height="592" rx="22" fill="#211b2c" stroke="#4b3b60" stroke-width="2"/>
+  <g fill="#a855f7" opacity=".9"><circle cx="66" cy="66" r="9"/><circle cx="98" cy="66" r="9"/><circle cx="130" cy="66" r="9"/></g>
+  <rect x="48" y="104" width="1184" height="488" rx="12" fill="#120f18"/>
+  <text x="640" y="300" text-anchor="middle" fill="#c4b5fd" font-family="Arial, sans-serif" font-size="34" letter-spacing="5">IMAGE PLACEHOLDER</text>
+  <text x="640" y="354" text-anchor="middle" fill="#8b8297" font-family="Arial, sans-serif" font-size="20">Replace this file with your portfolio cover image</text>
+</svg>
